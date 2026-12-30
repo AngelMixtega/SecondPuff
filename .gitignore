@@ -1,0 +1,19 @@
+# Respaldos del firmware del fabricante: cada quien saca el de su placa
+respaldo/*
+!respaldo/LEEME.md
+# Fotos personales para los fondos
+firmware/imagenes/*
+!firmware/imagenes/LEEME.md
+# Generados al compilar
+firmware/imagenes.bin
+firmware/imagenes.h
+firmware/grabador/*.gdb
+firmware/grabador/*.bin
+*.elf
+firmware/firmware.bin
+resultado.txt
+lectura.txt
+__pycache__/
+simulador/sim
+simulador/sim.exe
+simulador/salida/

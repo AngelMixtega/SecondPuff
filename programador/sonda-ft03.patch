@@ -1,0 +1,50 @@
+diff --git a/components/blackmagic/esp32-platform/platform.c b/components/blackmagic/esp32-platform/platform.c
+index 0f3ee59..4c42213 100644
+--- a/components/blackmagic/esp32-platform/platform.c
++++ b/components/blackmagic/esp32-platform/platform.c
+@@ -84,6 +84,13 @@ void platform_init() {
+ 
+     gpio_config(&io_conf);
+ 
++    /* FT03: reset en colector abierto, nunca empuja voltaje hacia la placa */
++    gpio_set_level(NRST_PIN, 1);
++    io_conf.mode = GPIO_MODE_INPUT_OUTPUT_OD;
++    io_conf.pin_bit_mask = (1ULL << NRST_PIN);
++    gpio_config(&io_conf);
++    gpio_set_level(NRST_PIN, 1);
++
+     platform_max_frequency_set(SWD_DEFAULT_FREQUENCY);
+ }
+ 
+@@ -148,11 +155,12 @@ uint32_t platform_max_frequency_get(void) {
+ }
+ 
+ void platform_nrst_set_val(bool assert) {
+-    (void)assert;
++    gpio_set_level(NRST_PIN, assert ? 0 : 1);
++    if(assert) vTaskDelay(pdMS_TO_TICKS(20));
+ }
+ 
+ bool platform_nrst_get_val() {
+-    return false;
++    return gpio_get_level(NRST_PIN) == 0;
+ }
+ 
+ void platform_target_clk_output_enable(bool enable) {
+diff --git a/components/blackmagic/esp32-platform/platform.h b/components/blackmagic/esp32-platform/platform.h
+index 5127b81..5645298 100644
+--- a/components/blackmagic/esp32-platform/platform.h
++++ b/components/blackmagic/esp32-platform/platform.h
+@@ -41,8 +41,10 @@ void led_set_blue(uint8_t value);
+ 
+ // ON ESP32 we dont have the PORTS, this is dummy value until code is corrected
+ #define SWCLK_PORT (0)
+-#define SWCLK_PIN (25)
+-#define SWDIO_PIN (26)
++// FT03: en esta placa los cables quedaron cruzados (verificado con diagnostico v3)
++#define SWCLK_PIN (26)
++#define SWDIO_PIN (25)
++#define NRST_PIN (27)
+ 
+ #if SWDIO_PIN >= 32 || SWCLK_PIN >= 32
+ #error To support pins greater than 31, change the platform_gpio functions
